@@ -1,0 +1,35 @@
+baseURL = "https://sadahanu.github.io/"
+languageCode = "en-us"
+title = "Zhou's Notes"
+theme = "PaperMod"
+paginate = 10
+
+[params]
+  author = "Zhou Yu"
+  description = "Thinking out loud about ML, LLMs, and whatever else."
+
+  [params.homeInfoParams]
+    Title = "👋 Welcome"
+    Content = "Hi, I'm Zhou. I write to share ideas on LLMs, RL, and whatever's been keeping me up at night."
+
+  [[params.socialIcons]]
+    name = "github"
+    url = "https://github.com/sadahanu"
+
+  [[params.socialIcons]]
+    name = "linkedin"
+    url = "https://www.linkedin.com/in/zhou-yu-shell/"
+
+[menu]
+  [[menu.main]]
+    name = "Posts"
+    url = "/posts/"
+    weight = 1
+  [[menu.main]]
+    name = "Archives"
+    url = "/archives/"
+    weight = 2
+  [[menu.main]]
+    name = "Tags"
+    url = "/tags/"
+    weight = 3

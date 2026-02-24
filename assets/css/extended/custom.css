@@ -1,0 +1,11 @@
+:root {
+    --theme: #f3eeff;        /* light purple background */
+    --entry: #ede6ff;        /* slightly deeper purple for post cards */
+    --primary: #3b2d6e;      /* dark purple for text */
+    --secondary: #7c6aad;    /* medium purple for secondary text */
+    --border: #d4c5f9;       /* light purple for borders */
+}
+
+body {
+    background-color: var(--theme);
+}

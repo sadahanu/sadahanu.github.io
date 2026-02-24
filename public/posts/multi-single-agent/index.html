@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="auto">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Multi-Agent or Single Agent? A Practitioner&#39;s Perspective on Choosing the Right Architecture | Zhou&#39;s Notes</title>
+<meta name="keywords" content="agents, llm, multi-agent, architecture, research">
+<meta name="description" content="A practical framework for when to use single-agent vs multi-agent systems, grounded in recent research and production experience.">
+<meta name="author" content="Zhou Yu">
+<link rel="canonical" href="http://localhost:1313/posts/multi-single-agent/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.e6cba1931dec4b03cc92c625241428ee40b5a24b20334b5f15429c7de24447da.css" integrity="sha256-5suhkx3sSwPMksYlJBQo7kC1oksgM0tfFUKcfeJER9o=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://localhost:1313/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="http://localhost:1313/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://localhost:1313/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://localhost:1313/apple-touch-icon.png">
+<link rel="mask-icon" href="http://localhost:1313/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="http://localhost:1313/posts/multi-single-agent/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            .list::-webkit-scrollbar-thumb {
+                border-color: var(--code-bg);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="http://localhost:1313/" accesskey="h" title="Zhou&#39;s Notes (Alt + H)">Zhou&#39;s Notes</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="http://localhost:1313/posts/" title="Posts">
+                    <span>Posts</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/archives/" title="Archives">
+                    <span>Archives</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://localhost:1313/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Multi-Agent or Single Agent? A Practitioner&#39;s Perspective on Choosing the Right Architecture
+    </h1>
+    <div class="post-description">
+      A practical framework for when to use single-agent vs multi-agent systems, grounded in recent research and production experience.
+    </div>
+    <div class="post-meta"><span title='2026-02-23 00:00:00 +0000 UTC'>February 23, 2026</span>&nbsp;·&nbsp;<span>Zhou Yu</span>
+
+</div>
+  </header> <div class="toc">
+    <details >
+        <summary accesskey="c" title="(Alt + C)">
+            <span class="details">Table of Contents</span>
+        </summary>
+
+        <div class="inner"><ul>
+                <li>
+                    <a href="#what-counts-as-a-multi-agent-system" aria-label="What counts as a multi-agent system?">What counts as a multi-agent system?</a></li>
+                <li>
+                    <a href="#parallel-multi-agent-when-ensemble-gains-meet-coordination-costs" aria-label="Parallel multi-agent: when ensemble gains meet coordination costs">Parallel multi-agent: when ensemble gains meet coordination costs</a><ul>
+                        
+                <li>
+                    <a href="#1-coordination-overhead-is-real-and-measurable" aria-label="1. Coordination overhead is real and measurable">1. Coordination overhead is real and measurable</a></li>
+                <li>
+                    <a href="#2-strong-single-agents-reduce-the-need-for-parallel-mas" aria-label="2. Strong single agents reduce the need for parallel MAS">2. Strong single agents reduce the need for parallel MAS</a></li>
+                <li>
+                    <a href="#3-topology-changes-failure-modes" aria-label="3. Topology changes failure modes">3. Topology changes failure modes</a></li>
+                <li>
+                    <a href="#4-task-type-determines-the-winning-architecture" aria-label="4. Task type determines the winning architecture">4. Task type determines the winning architecture</a></li></ul>
+                </li>
+                <li>
+                    <a href="#serial-multi-agent-workflow-observability-and-the-case-for-explicit-stages" aria-label="Serial multi-agent: workflow, observability, and the case for explicit stages">Serial multi-agent: workflow, observability, and the case for explicit stages</a><ul>
+                        
+                <li>
+                    <a href="#1-a-strong-single-agent-can-already-do-multi-step-reasoning" aria-label="1. A strong single agent can already do multi-step reasoning">1. A strong single agent can already do multi-step reasoning</a></li>
+                <li>
+                    <a href="#2-the-real-case-for-serial-mas-evaluation-observability-and-reliability" aria-label="2. The real case for serial MAS: evaluation, observability, and reliability">2. The real case for serial MAS: evaluation, observability, and reliability</a></li>
+                <li>
+                    <a href="#3-a-note-on-context-management" aria-label="3. A note on context management">3. A note on context management</a></li></ul>
+                </li>
+                <li>
+                    <a href="#a-decision-framework" aria-label="A decision framework">A decision framework</a></li>
+                <li>
+                    <a href="#references" aria-label="References">References</a>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+  <div class="post-content"><p>Multi-agent frameworks are everywhere right now. If you follow AI Twitter, you&rsquo;ve probably seen dozens of posts about how orchestrating multiple agents can solve any complex task. But here&rsquo;s a finding that should give you pause: in controlled experiments, all multi-agent variants degraded performance by 39–70% on sequential reasoning tasks (Kim et al., 2025). Meanwhile, Anthropic&rsquo;s multi-agent research system outperformed single-agent Claude Opus 4 by 90.2% on breadth-first research queries (Anthropic, 2025).</p>
+<p>So which is it? The answer, unsatisfyingly but honestly, is: it depends. But &ldquo;it depends&rdquo; doesn&rsquo;t have to be where the conversation ends. This post lays out a practical framework for when to use single-agent systems (SAS) versus multi-agent systems (MAS), grounded in recent research and production experience from teams that have shipped both.</p>
+<h2 id="what-counts-as-a-multi-agent-system">What counts as a multi-agent system?<a hidden class="anchor" aria-hidden="true" href="#what-counts-as-a-multi-agent-system">#</a></h2>
+<p>Before we can compare, we need to define terms — and the boundary isn&rsquo;t as obvious as it seems. Consider a simple task: generating a to-do list from daily emails.</p>
+<ul>
+<li><strong>Design 1:</strong> A single LLM summarizes each email and organizes action items.</li>
+<li><strong>Design 2:</strong> One LLM summarizes emails, then passes those summaries to a second LLM to extract action items.</li>
+</ul>
+<p>Is Design 2 a multi-agent system? What if both calls use the same model? What if Design 1&rsquo;s LLM calls a tool API to fetch and summarize emails autonomously?</p>
+<p>Following the formalization from Kim et al. (2025), the key differentiator is whether there is a <strong>predefined communication topology and orchestration policy</strong> between agents. An agent system S = (A, E, C, Ω) consists of agents, an environment, a communication topology C, and an orchestration policy Ω. When |A| = 1, it&rsquo;s SAS; when |A| &gt; 1, it&rsquo;s MAS.</p>
+<p>Under this definition, Design 2 is a MAS: the summarize-agent feeds into the action-item-agent through a defined topology. Design 1 is a SAS — even if the LLM autonomously breaks the task into two steps, it does so through prompting or in-context learning, not through predefined inter-agent communication.</p>
+<p>This distinction matters because it separates <strong>architecture from behavior</strong>. A single agent can execute multi-step workflows autonomously. The question is whether you should hard-wire those steps into separate agents.</p>
+<h2 id="parallel-multi-agent-when-ensemble-gains-meet-coordination-costs">Parallel multi-agent: when ensemble gains meet coordination costs<a hidden class="anchor" aria-hidden="true" href="#parallel-multi-agent-when-ensemble-gains-meet-coordination-costs">#</a></h2>
+<p>Parallel MAS is the most intuitive multi-agent pattern: split a task across agents running simultaneously, then combine results. Kim et al. (2025) identifies four topologies:</p>
+<ul>
+<li><strong>Independent:</strong> Each agent works alone, results go to an aggregator. No peer communication.</li>
+<li><strong>Centralized:</strong> An orchestrator distributes tasks and validates results.</li>
+<li><strong>Decentralized:</strong> All agents communicate with each other freely.</li>
+<li><strong>Hybrid:</strong> Orchestrator plus selective peer-to-peer exchange.</li>
+</ul>
+<p><img alt="Architectural comparison of agent methods with objective complexity metrics" loading="lazy" src="/img/table2-agent-topologies.png">
+<em>Table 2 | Architectural comparison of agent methods with objective complexity metrics. Computational complexity measured in terms of LLM calls, coordination overhead, and parallelization potential.</em></p>
+<p>Their controlled evaluation across 180 configurations produces several findings that are directly actionable.</p>
+<h3 id="1-coordination-overhead-is-real-and-measurable">1. Coordination overhead is real and measurable<a hidden class="anchor" aria-hidden="true" href="#1-coordination-overhead-is-real-and-measurable">#</a></h3>
+<p>Under fixed token budgets, tool-heavy tasks suffer disproportionately from multi-agent overhead. MAS fragments state and adds synchronization costs. Anthropic&rsquo;s production data reinforces this: their multi-agent research system uses approximately <strong>15× more tokens</strong> than standard chat interactions (Anthropic, 2025). For economic viability, the value of the task must justify that cost.</p>
+<h3 id="2-strong-single-agents-reduce-the-need-for-parallel-mas">2. Strong single agents reduce the need for parallel MAS<a hidden class="anchor" aria-hidden="true" href="#2-strong-single-agents-reduce-the-need-for-parallel-mas">#</a></h3>
+<p>Coordination yields diminishing or negative returns once the SAS baseline exceeds roughly ~45% accuracy (β = −0.408, p &lt; 0.001). As the base model gets stronger, the benefit of parallel agents shrinks, and coordination overhead can dominate.</p>
+<p>This aligns with Xu et al. (2026), who show that a single agent can match the performance of homogeneous multi-agent workflows through multi-turn conversations — with additional efficiency gains from KV cache reuse. Their proposed algorithm <strong>OneFlow</strong> automatically adapts multi-agent workflow patterns for single-agent execution, reducing inference costs without accuracy loss.</p>
+<h3 id="3-topology-changes-failure-modes">3. Topology changes failure modes<a hidden class="anchor" aria-hidden="true" href="#3-topology-changes-failure-modes">#</a></h3>
+<p>Error amplification is topology-dependent. Independent systems amplify errors <strong>17.2×</strong> because mistakes propagate unchecked into aggregation, while centralized coordination contains this to <strong>4.4×</strong> through validation gating. The naive &ldquo;just ensemble it&rdquo; approach is not safe for agentic tasks — without coordination, errors can cascade into confidently wrong final outputs.</p>
+<h3 id="4-task-type-determines-the-winning-architecture">4. Task type determines the winning architecture<a hidden class="anchor" aria-hidden="true" href="#4-task-type-determines-the-winning-architecture">#</a></h3>
+<table>
+  <thead>
+      <tr>
+          <th>Task Type</th>
+          <th>Best Architecture</th>
+          <th>Relative Improvement</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Parallelizable financial reasoning</td>
+          <td>Centralized</td>
+          <td>+80.8%</td>
+      </tr>
+      <tr>
+          <td>Dynamic web navigation</td>
+          <td>Decentralized</td>
+          <td>+9.2%</td>
+      </tr>
+      <tr>
+          <td>Sequential reasoning/planning</td>
+          <td>SAS</td>
+          <td>MAS degrades 39–70%</td>
+      </tr>
+  </tbody>
+</table>
+<p>This last finding is critical. LangChain&rsquo;s Harrison Chase summarized the pattern well: multi-agent systems designed for &ldquo;reading&rdquo; tasks (research, analysis, information gathering) tend to be more manageable than those for &ldquo;writing&rdquo; tasks (code generation, content creation). When multiple agents write simultaneously, their conflicting implicit decisions produce incompatible outputs.</p>
+<h2 id="serial-multi-agent-workflow-observability-and-the-case-for-explicit-stages">Serial multi-agent: workflow, observability, and the case for explicit stages<a hidden class="anchor" aria-hidden="true" href="#serial-multi-agent-workflow-observability-and-the-case-for-explicit-stages">#</a></h2>
+<p>Serial MAS (workflow-style agents) is the other common pattern: &ldquo;Planner → Executor → Checker&rdquo; where each stage consumes upstream outputs and produces structured downstream inputs. Unlike parallel MAS, the value proposition here is less about raw performance and more about <strong>engineering discipline</strong>.</p>
+<h3 id="1-a-strong-single-agent-can-already-do-multi-step-reasoning">1. A strong single agent can already do multi-step reasoning<a hidden class="anchor" aria-hidden="true" href="#1-a-strong-single-agent-can-already-do-multi-step-reasoning">#</a></h3>
+<p>With modern models, a single agent equipped with the right tools can break down complex tasks autonomously. The ReACT paradigm (Reason → Observe → Act) enables iterative problem-solving through a loop. Li (2026) shows that a multi-agent system can be &ldquo;compiled&rdquo; into an equivalent single-agent system, trading inter-agent communication for skill selection — with substantially reduced token usage and latency while maintaining competitive accuracy.</p>
+<p>However, Li also identifies a critical limit: <strong>skill selection accuracy exhibits a phase transition</strong> — it remains stable up to a critical library size, then drops sharply. Semantic confusability among similar skills drives this degradation more than raw library size.</p>
+<h3 id="2-the-real-case-for-serial-mas-evaluation-observability-and-reliability">2. The real case for serial MAS: evaluation, observability, and reliability<a hidden class="anchor" aria-hidden="true" href="#2-the-real-case-for-serial-mas-evaluation-observability-and-reliability">#</a></h3>
+<p>Cognition&rsquo;s Walden Yan argued that multi-agent architectures lead to &ldquo;fragile systems due to poor context sharing and conflicting decisions.&rdquo; But his argument is primarily about naive parallel MAS, not serial workflows. Serial MAS — where each agent stage has a well-defined input/output contract — provides distinct engineering benefits:</p>
+<ul>
+<li><strong>Evaluation boundaries.</strong> Clearly separated agent roles enable clean testing. You can measure the precision of your &ldquo;intent classifier&rdquo; agent independently from your &ldquo;action executor&rdquo; agent, and A/B test a single stage without revalidating the entire pipeline.</li>
+<li><strong>Failure isolation and recovery.</strong> When a monolithic agent fails at step 7 of a 10-step task, diagnosing the root cause is painful. With serial MAS, you can design explicit failure modes and recovery strategies per stage.</li>
+<li><strong>Team scalability.</strong> Serial MAS naturally maps to team ownership — one team owns the retrieval agent, another the reasoning agent, another response generation — each with their own metrics, SLAs, and deployment cadence.</li>
+<li><strong>Observability.</strong> Serial MAS gives you structured logs with clear attribution: which agent made which decision, what context it received, what it produced.</li>
+</ul>
+<p>These benefits apply most strongly when the task has a clear step-by-step workflow with well-defined stage boundaries. Tasks that require free-form exploration and dynamic re-planning often fight against rigid workflow structures.</p>
+<h3 id="3-a-note-on-context-management">3. A note on context management<a hidden class="anchor" aria-hidden="true" href="#3-a-note-on-context-management">#</a></h3>
+<p>Some practitioners argue that MAS provides better context management by keeping each agent&rsquo;s window focused. But SAS can also manage context effectively — writing intermediate results to files, summarizing conversation history, and loading context on demand. Cognition&rsquo;s own approach uses a single-threaded agent with <strong>hierarchical context compression</strong>: a summarizer model condenses history to keep the main agent&rsquo;s context focused without splitting into independent peers.</p>
+<p>Context management is an orthogonal concern — it can be solved within either SAS or MAS paradigms.</p>
+<h2 id="a-decision-framework">A decision framework<a hidden class="anchor" aria-hidden="true" href="#a-decision-framework">#</a></h2>
+<p>Rather than defaulting to multi-agent because it sounds sophisticated, or single-agent because it&rsquo;s simpler, consider these factors:</p>
+<p><strong>Favor SAS when:</strong></p>
+<ul>
+<li>Your base model is strong (SAS baseline &gt; ~45% on the target task)</li>
+<li>The task is sequential with tight dependencies between steps</li>
+<li>The task is &ldquo;write-heavy&rdquo; (code generation, content creation) where coherence matters</li>
+<li>Context sharing across all reasoning steps is critical</li>
+<li>You want to minimize token costs and latency</li>
+</ul>
+<p><strong>Consider parallel MAS when:</strong></p>
+<ul>
+<li>Using weaker/cheaper models where ensemble gains outweigh coordination costs</li>
+<li>The task is naturally parallelizable with independent subtasks</li>
+<li>The task is &ldquo;read-heavy&rdquo; (research, analysis, information gathering)</li>
+<li>Breadth of exploration matters more than depth of reasoning</li>
+<li>You have the token budget to justify 15× the cost of single-agent</li>
+</ul>
+<p><strong>Consider serial MAS when:</strong></p>
+<ul>
+<li>You need production observability and per-stage evaluation boundaries</li>
+<li>The task has a clear SOP with well-defined stage contracts</li>
+<li>Multiple teams need to own and iterate on different parts of the pipeline</li>
+<li>Failure isolation and recovery are critical requirements</li>
+<li>Stability and maintainability outweigh maximum flexibility</li>
+</ul>
+<p>These aren&rsquo;t mutually exclusive. Many production systems combine patterns. Claude Code, for example, operates primarily as a single agent looping over plan → act → verify, but also supports delegating to custom sub-agents for well-scoped tasks — never running them in parallel, and only for answering questions rather than writing code, because the sub-agent lacks the main agent&rsquo;s full context (Yan, 2025). Anthropic&rsquo;s Research system uses parallel sub-agents for the reading/gathering phase, but deliberately handles the writing/synthesis phase in a single unified agent call.</p>
+<p><strong>The best architectures are pragmatic, not dogmatic.</strong></p>
+<hr>
+<h2 id="references">References<a hidden class="anchor" aria-hidden="true" href="#references">#</a></h2>
+<ul>
+<li>Kim et al. (2025). <em>Towards a Science of Scaling Agent Systems</em>. arXiv:2512.08296</li>
+<li>Xu et al. (2026). <em>Rethinking the Value of Multi-Agent Workflow: A Strong Single Agent Baseline</em>. arXiv:2601.12307</li>
+<li>Li (2026). <em>When Single-Agent with Skills Replace Multi-Agent Systems and When They Fail</em>. arXiv:2601.04748</li>
+<li>Yan, W. (2025). <em>Don&rsquo;t Build Multi-Agents</em>. Cognition Blog</li>
+<li>Anthropic (2025). <em>How we built our multi-agent research system</em>. Anthropic Engineering</li>
+<li>Chase, H. (2025). <em>How and when to build multi-agent systems</em>. LangChain Blog</li>
+<li>Zechner, M. (2025). <em>What I learned building an opinionated and minimal coding agent</em>.</li>
+</ul>
+<hr>
+<p><em>The views expressed here are my own and do not reflect the views of my employer.</em></p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://localhost:1313/tags/agents/">Agents</a></li>
+      <li><a href="http://localhost:1313/tags/llm/">Llm</a></li>
+      <li><a href="http://localhost:1313/tags/multi-agent/">Multi-Agent</a></li>
+      <li><a href="http://localhost:1313/tags/architecture/">Architecture</a></li>
+      <li><a href="http://localhost:1313/tags/research/">Research</a></li>
+    </ul>
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://localhost:1313/">Zhou&#39;s Notes</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
