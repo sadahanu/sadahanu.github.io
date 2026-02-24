@@ -10,11 +10,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: true        # ← this fetches PaperMod theme
+          fetch-depth: 0
+
       - uses: peaceiris/actions-hugo@v2
         with:
           hugo-version: 'latest'
+          extended: true          # ← required for CSS processing
+
       - run: hugo --minify
+
       - uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
